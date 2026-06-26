@@ -1,21 +1,24 @@
-import cv2
+from deepface import DeepFace
+import os
 
-face_cascade = cv2.CascadeClassifier(
-    cv2.data.haarcascades +
-    "haarcascade_frontalface_default.xml"
-)
+DATASET_PATH = "static/employees"
 
-def detect_faces(frame):
+# Load all employee embeddings once
+employee_db = []
 
-    gray = cv2.cvtColor(
-        frame,
-        cv2.COLOR_BGR2GRAY
-    )
+def load_faces():
+    global employee_db
 
-    faces = face_cascade.detectMultiScale(
-        gray,
-        scaleFactor=1.3,
-        minNeighbors=5
-    )
+    for file in os.listdir(DATASET_PATH):
+        path = os.path.join(DATASET_PATH, file)
 
-    return faces
+        embedding = DeepFace.represent(
+            img_path=path,
+            model_name="Facenet512",
+            enforce_detection=False
+        )[0]["embedding"]
+
+        employee_db.append({
+            "name": file.split(".")[0],
+            "embedding": embedding
+        })
